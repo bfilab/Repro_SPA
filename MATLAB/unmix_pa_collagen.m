@@ -16,7 +16,7 @@ MaxNormal = false; %Don't use, works better with range normalization
 Box = false;
 Noise = false;
 Mask = false;
-RedoROI = true;
+RedoROI = false;
 RedoNROI = false;
 
 %Flucence correction style
@@ -24,12 +24,12 @@ FrameFluence = false;
 
 %Analysis Options
 UnmixFrame = false;
-UnmixROI = true;
+UnmixROI = false;
 ReproCollagen = false;
 Phantom = false;
 
 %% Define Variables
-addpath(genpath('C:\Users\amarkel\Box\Scripts\'));
+addpath(genpath('D:\Andrew Publications\Photoacoustics 2025\Repro_SPA\'));
 
 date_str = string(datetime(datetime,'Format','yyyy-MM-dd'));
 %date_str = strcat(date_str,'-cbw-non-normal');
@@ -58,50 +58,50 @@ if Phantom
     %     1:30;
     %     1:30];
     %P = [1:30;1:30];
-    project_dir = "C:\Users\amarkel\Box\Imaging Data\3D Cervix\Fibulin 5 Model";
+    project_dir = "D:\Andrew Publications\Photoacoustics 2025\";
     S = ["\KO\M1064"];
     P = [100:189];
 else
 
     
-    project_dir = "C:\Users\amarkel\Box\Imaging Data\3D Cervix\Fibulin 5 Model";
+    project_dir = "D:\Andrew Publications\Photoacoustics 2025\";
     %Define each specimen to be processed
-    % H = dir(strcat(project_dir,'\Het'));
-    % K = dir(strcat(project_dir,'\KO'));
-    % hets = 0;
-    % S = [];
-    % for h = 1:length(H)
-    %     this_name = convertCharsToStrings(H(h).name);
-    %     if this_name == "G0_3" || this_name == "G0_6" || ... 
-    %         this_name == "." || this_name == ".."
-    %         continue;
-    %     end
-    %     S = [S,strcat('\Het\',this_name)];
-    %     hets = hets+1;
-    % end
-    % for k = 1:length(K)
-    %     this_name = convertCharsToStrings(K(k).name);
-    %     if this_name == "G3_3" || this_name == "." || ...
-    %             this_name == "M1033" || this_name == ".."
-    %         continue;
-    %     end
-    %     S = [S,strcat('\KO\',this_name)];   
-    % end
-    hets = 1;
-    S = ["\Het\M949"];
+    H = dir(strcat(project_dir,'\Het'));
+    K = dir(strcat(project_dir,'\KO'));
+    hets = 0;
+    S = [];
+    for h = 1:length(H)
+        this_name = convertCharsToStrings(H(h).name);
+        if this_name == "G0_3" || this_name == "G0_6" || ... 
+            this_name == "." || this_name == ".."
+            continue;
+        end
+        S = [S,strcat('\Het\',this_name)];
+        hets = hets+1;
+    end
+    for k = 1:length(K)
+        this_name = convertCharsToStrings(K(k).name);
+        if this_name == "G3_3" || this_name == "." || ...
+                this_name == "M1033" || this_name == ".."
+            continue;
+        end
+        S = [S,strcat('\KO\',this_name)];   
+    end
+    %hets = 1;
+    %S = ["\Het\M949"];
     P = zeros(length(S),4);
 
 
     %Determine plane locations based on animal IDs in table
     cd(project_dir);
-    P_table = readtable('anatomy_frames.csv');
+    P_table = readtable('Repro_SPA/anatomy_frames.csv');
     
 end
 
 
 %% Gather Absorption Spectra
 %Change directories to download absorption spectra
-spectra_dir = 'Absorption Spectra'
+spectra_dir = 'Repro_SPA\MATLAB\Absorption Spectra\'
 cd(spectra_dir);
 if Collagen
     %Load collagen and water spectra
@@ -659,7 +659,7 @@ for s = 1:studies
         %Remove zero concentrations
         Cp = max(0,Cp);
 
-        %Force concentrations to sum to 1
+        % %Force concentrations to sum to 1
         if size(C,2) == 4
             C(:,:,p) = Cp./max(Cp(:,1) + Cp(:,2) + Cp(:,3) + Cp(:,4));
         elseif size(C,2) == 3
