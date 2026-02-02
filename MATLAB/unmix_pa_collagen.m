@@ -48,6 +48,9 @@ Type = [""];
 Organ = [{""}];
 Concentration = [];
 Quantity = [];
+if Blood
+    Oxygenation = [];
+end
 
 if Phantom
     % project_dir = "C:\Users\amarkel\Box\Imaging Data\Phantoms\Viraj Gelatin Slab\Validation 3";
@@ -353,6 +356,7 @@ LR_tot_all = zeros([size(P),4]);
 LR_avg_all = zeros([size(P),4]);
 LR_tot = zeros(size(P));
 LR_avg = zeros(size(P));
+O2_avg = zeros(size(P));
 studies = length(S);
 planes = size(P,2);
 
@@ -582,6 +586,7 @@ for s = 1:studies
     tot_HbO = zeros(1,planes);
     avg_Hb = zeros(1,planes);
     tot_Hb = zeros(1,planes);
+    avg_O2 = zeros(1,planes);
 
     for p = 1:planes
 
@@ -739,6 +744,15 @@ for s = 1:studies
 
             tot_Hb(p) = sum(Hb_roi,'all');
             avg_Hb(p) = tot_Hb(p)/Rsum;
+
+            R_index = find(ROI);
+            R_O2 = zeros(Rsum,1);
+            for j = 1:Rsum
+                R_j = R_index(j);
+                R_O2(j) = HbO_conc(R_j)/(HbO_conc(R_j) + Hb_conc(R_j));
+            end
+            avg_O2(p) = mean(R_O2,'all');
+
         end
 
         if UnmixFrame
@@ -1011,6 +1025,7 @@ for s = 1:studies
     %Log in study matrix
     LR_tot(s,:) = tot_collagen;
     LR_avg(s,:) = avg_collagen;
+    O2_avg(s,:) = avg_O2;
 
     if Blood & Collagen & Water
         LR_tot_all(s,:,1) = tot_collagen;
@@ -1076,18 +1091,25 @@ for s = 1:studies
         
         Concentration(i,1) = LR_avg(s,p);
         Quantity(i,1) = LR_tot(s,p);
+        if Blood
+            Oxygenation(i,1) = O2_avg(s,p);
+        end
     end
 end
 
 
-
-tblout = table(ID,Type,Organ,Concentration,Quantity);
+if Blood
+    tblout = table(ID,Type,Organ,Concentration,Oxygenation);
+else
+    tblout = table(ID,Type,Organ,Concentration);
+end
 
 %Write table to results folder
 for w = W
     date_str = strcat(date_str,'-',num2str(w));
 end
 af = strcat(date_str,'-uspa.csv');
+cd('D:\Andrew Publications\Photoacoustics 2025\Results\Collagen')
 writetable(tblout,af);
 
 %Read in table for analysis
@@ -1102,7 +1124,7 @@ legend(L,'Location','northeast');
 ylabel(sprintf('PA Spectral Unmixing\nCollagen Concentration (mM)'));  
 
 figure;
-boxchart(tblin.Organ,tblin.Quantity*1000,'GroupByColor',tblin.Type);
+boxchart(tblin.Organ,tblin.Oxygenation*1000,'GroupByColor',tblin.Type);
 legend(L,'Location','northeast');
 ylabel(sprintf('PA Spectral Unmixing\nCollagen Quantity (mM)'));   
 
